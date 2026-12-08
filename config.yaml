@@ -1,0 +1,458 @@
+# =====================================================================
+#  AGREGADOR DE NOTÍCIAS — THE INVESTOR
+#  Arquivo único de configuração. Para adicionar ou remover fontes,
+#  edite só este arquivo e salve (commit): o feed é gerado de novo na hora.
+#
+#  TIER 1 = fontes para dar a notícia em primeira mão: fontes oficiais
+#           (de onde a notícia nasce), contas que repassam manchetes de
+#           agência em segundos e os veículos mais rápidos do Brasil.
+#  TIER 2 = contexto e repercussão. São grátis, então continuam no feed,
+#           marcadas com "tier": 2 para o robô poder ignorar.
+# =====================================================================
+
+geral:
+  titulo_feed: "The Investor — monitor de notícias"
+  fuso_horario: America/Sao_Paulo   # horário de Brasília em todas as datas
+  manter_horas: 48                   # o feed guarda só as últimas 48 h
+  recentes_horas: 2                  # arquivos extras só com as últimas 2 h
+  # Deduplicação de "manchete quase igual" (0–100). 90 = só textos
+  # praticamente idênticos. Abaixe para 85 se ainda vier duplicado.
+  similaridade_titulo: 90
+  janela_dedup_horas: 12
+  max_caracteres_texto: 1500
+  incluir_tier2: true                # false = feed só com o tier 1
+
+# ---------------------------------------------------------------------
+#  X (Twitter) — só contas do tier 1 (é a única parte que custa)
+#  provedor:
+#    twitterapi_io  -> recomendado (≈ US$ 0,15 por 1.000 posts). Precisa
+#                      do segredo TWITTERAPI_IO_KEY no GitHub.
+#    x_oficial      -> API oficial do X (US$ 0,005 por post, ~30x mais caro).
+#                      Precisa do segredo X_BEARER_TOKEN.
+#    rss_app        -> preço fixo (plano Developer do rss.app, atualiza a cada
+#                      15 min). Cole o link de cada conta em "feeds_rss_app".
+#    desligado      -> não lê o X.
+# ---------------------------------------------------------------------
+x:
+  provedor: twitterapi_io
+  tier: 1
+  idioma: en                         # idioma das contas (para o robô saber traduzir)
+  incluir_respostas: false
+  incluir_reposts: false
+  primeira_execucao_minutos: 120
+  max_recuperacao_horas: 6
+  sobreposicao_segundos: 60
+  max_paginas_por_busca: 15
+  limite_custo_mensal_usd: 15        # trava de gasto; o esperado é bem menos
+  contas:
+    - DeItaone          # Walter Bloomberg: manchetes do terminal Bloomberg em segundos
+    - FirstSquawk       # squawk de mercado; cobre o que a DeItaone às vezes perde
+    - NickTimiraos      # repórter do WSJ que antecipa o Fed
+    - realDonaldTrump   # reserva; o original vem do Truth Social (sites, abaixo)
+    - tier10k           # manchetes de cripto mais rápidas
+    - WuBlockchain      # furos de cripto da Ásia (China, exchanges, mineração)
+    - zerohedge         # manchetes rápidas de macro e mercado, com viés próprio
+    - KobeissiLetter    # leitura rápida de dados e mercado, com gráficos
+
+  # Desligadas para economizar (os sites delas já estão no feed, ou são
+  # análise/opinião, não primeira mão). Para religar, mova a linha para cima.
+  #   - unusual_whales  - WatcherGuru
+  #   - rawsalerts - StockMKTNewz    - themarketear - GoldTelegraph
+  #   - BullTheoryio - theallinpod   - revistaoeste - republiqueBRA
+  #   - Reuters - ReutersBiz - business - markets - WSJ - CNBC - FT
+  #   - CoinDesk - TheBlockCo - Cointelegraph - BitcoinMagazine - livecoinsBR
+  #   - valoreconomico - infomoney - InvestingBrasil - exame - estadao
+  #   - federalreserve - BancoCentralBR
+
+  # Só usado com provedor: rss_app (um link .xml do rss.app por conta).
+  feeds_rss_app:
+    DeItaone: ""
+    FirstSquawk: ""
+    NickTimiraos: ""
+    realDonaldTrump: ""
+    tier10k: ""
+    WuBlockchain: ""
+    zerohedge: ""
+    KobeissiLetter: ""
+
+# ---------------------------------------------------------------------
+#  SITES (grátis)
+#  nome:    como a fonte aparece no feed
+#  tier:    1 ou 2 (padrão 2)
+#  rss:     um endereço ou uma lista. Pode usar {ano} (troca pelo ano atual).
+#  filtro:  opcional; só entram itens cujo link ou título contenha uma
+#           destas palavras (útil para pegar só a parte de política de um site).
+#  dominio: usado no Google Notícias (site:dominio) quando o RSS falha,
+#           vem vazio ou está parado. Sem "rss" -> vai direto no Google.
+#  idioma:  pt (padrão), en ou es — idioma da fonte (também escolhe a
+#           edição do Google Notícias). Vai em cada item, para o robô saber
+#           o que precisa traduzir.
+#  regiao:  brasil ou latam — usado pelas edições (veja "edicoes" no fim).
+# ---------------------------------------------------------------------
+sites:
+
+  # ===================== TIER 1 — fontes oficiais =====================
+  - nome: Truth Social (Donald Trump)      # arquivo público dos posts de Trump
+    tier: 1
+    rss: https://trumpstruth.org/feed
+    idioma: en
+
+  - nome: Federal Reserve
+    tier: 1
+    rss: https://www.federalreserve.gov/feeds/press_all.xml
+    dominio: federalreserve.gov
+    idioma: en
+
+  - nome: Banco Central do Brasil
+    regiao: brasil
+    tier: 1
+    rss:
+      - https://www.bcb.gov.br/api/feed/sitebcb/sitefeeds/notasImprensa?ano={ano}
+      - https://www.bcb.gov.br/api/feed/sitebcb/sitefeeds/noticias?ano={ano}
+    dominio: bcb.gov.br
+
+  - nome: Governo Federal — Economia        # Fazenda, Tesouro, Planalto
+    regiao: brasil
+    tier: 1
+    rss: https://www.gov.br/pt-br/noticias/financas-impostos-e-gestao-publica/RSS
+    dominio: gov.br/fazenda
+
+  - nome: IBGE                              # IPCA, PIB, desemprego (via Google)
+    regiao: brasil
+    tier: 1
+    dominio: agenciadenoticias.ibge.gov.br
+
+  # ============ TIER 1 — veículos mais rápidos em mercado =============
+  - nome: Valor Econômico
+    regiao: brasil
+    tier: 1
+    rss: https://valor.globo.com/rss/valor/
+    dominio: valor.globo.com
+
+  - nome: InfoMoney
+    regiao: brasil
+    tier: 1
+    rss: https://www.infomoney.com.br/feed/
+    dominio: infomoney.com.br
+
+  - nome: Estadão Economia                  # recebe o conteúdo do Broadcast
+    regiao: brasil
+    tier: 1
+    rss: "https://www.estadao.com.br/arc/outboundfeeds/feeds/rss/sections/economia/?body=%7B%22layout%22:%22google-news%22%7D"
+    dominio: estadao.com.br/economia
+
+  - nome: Reuters                           # sem RSS público -> Google Notícias
+    tier: 1
+    dominio: reuters.com
+    idioma: en
+
+  - nome: CNBC
+    tier: 1
+    rss:
+      - https://www.cnbc.com/id/100003114/device/rss/rss.html   # Top News
+      - https://www.cnbc.com/id/20910258/device/rss/rss.html    # Economy
+      - https://www.cnbc.com/id/10000664/device/rss/rss.html    # Finance
+    dominio: cnbc.com
+    idioma: en
+
+  - nome: WSJ Markets
+    tier: 1
+    rss: https://feeds.content.dowjones.io/public/rss/RSSMarketsMain
+    dominio: wsj.com
+    idioma: en
+
+  - nome: FT Markets
+    tier: 1
+    rss: https://www.ft.com/markets?format=rss
+    dominio: ft.com
+    idioma: en
+
+  - nome: The Block
+    tier: 1
+    rss: https://www.theblock.co/rss.xml
+    dominio: theblock.co
+    idioma: en
+
+  - nome: CoinDesk
+    tier: 1
+    rss: https://www.coindesk.com/arc/outboundfeeds/rss/
+    dominio: coindesk.com
+    idioma: en
+
+  # ============ TIER 1 — política brasileira (fontes oficiais) ========
+  - nome: Planalto
+    regiao: brasil
+    tier: 1
+    rss: https://www.gov.br/planalto/pt-br/acompanhe-o-planalto/noticias/RSS
+    dominio: gov.br/planalto
+
+  - nome: Agência Câmara
+    regiao: brasil
+    tier: 1
+    rss:
+      - http://www2.camara.gov.br/agencia-app/agenciaCamaraRSS/POLITICA
+      - http://www2.camara.gov.br/agencia-app/agenciaCamaraRSS/ECONOMIA
+    dominio: camara.leg.br/noticias
+
+  - nome: Agência Senado                     # sem RSS confirmado -> Google
+    regiao: brasil
+    tier: 1
+    dominio: www12.senado.leg.br/noticias
+
+  - nome: STF
+    regiao: brasil
+    tier: 1
+    rss: https://noticias.stf.jus.br/feed/
+    dominio: noticias.stf.jus.br
+
+  - nome: Agência Brasil — Política          # agência pública (EBC)
+    regiao: brasil
+    tier: 1
+    rss: https://agenciabrasil.ebc.com.br/rss/politica/feed.xml
+    dominio: agenciabrasil.ebc.com.br/politica
+
+  # ============ TIER 1 — política brasileira (redações em Brasília) ===
+  - nome: Poder360
+    regiao: brasil
+    tier: 1
+    rss: https://www.poder360.com.br/feed/
+    dominio: poder360.com.br
+
+  - nome: Metrópoles — Política
+    regiao: brasil
+    tier: 1
+    rss:
+      - https://www.metropoles.com/brasil/politica-brasil/feed
+      - https://www.metropoles.com/feed
+    filtro: ["politica", "colunas/igor-gadelha", "colunas/grande-angular", "colunas/paulo-cappelli"]
+    dominio: metropoles.com/brasil/politica-brasil
+
+  - nome: g1 Política
+    regiao: brasil
+    tier: 1
+    rss: https://g1.globo.com/rss/g1/politica/
+    dominio: g1.globo.com/politica
+
+  - nome: Folha Poder
+    regiao: brasil
+    tier: 1
+    rss: https://feeds.folha.uol.com.br/poder/rss091.xml
+    dominio: folha.uol.com.br/poder
+
+  - nome: Estadão Política
+    regiao: brasil
+    tier: 1
+    rss: "https://www.estadao.com.br/arc/outboundfeeds/feeds/rss/sections/politica/?body=%7B%22layout%22:%22google-news%22%7D"
+    dominio: estadao.com.br/politica
+
+  - nome: CNN Brasil
+    regiao: brasil
+    tier: 1
+    rss:
+      - https://www.cnnbrasil.com.br/politica/feed/
+      - https://www.cnnbrasil.com.br/economia/feed/
+    dominio: cnnbrasil.com.br
+
+  # ===================== TIER 2 — contexto ============================
+  - nome: Folha Mercado
+    regiao: brasil
+    rss: https://feeds.folha.uol.com.br/mercado/rss091.xml
+    dominio: folha.uol.com.br/mercado
+
+  - nome: g1 Economia
+    regiao: brasil
+    rss: https://g1.globo.com/rss/g1/economia/
+    dominio: g1.globo.com/economia
+
+  - nome: Exame Invest
+    regiao: brasil
+    rss: https://exame.com/invest/feed/
+    dominio: exame.com/invest
+
+  - nome: Bloomberg Línea Brasil
+    regiao: brasil
+    rss: https://www.bloomberglinea.com.br/arc/outboundfeeds/rss/?outputType=xml
+    dominio: bloomberglinea.com.br
+
+  - nome: InvestNews
+    regiao: brasil
+    rss: https://investnews.com.br/feed/
+    dominio: investnews.com.br
+
+  - nome: Investing.com
+    rss:
+      - https://br.investing.com/rss/news.rss
+      - https://www.investing.com/rss/news.rss
+    dominio: investing.com
+
+  - nome: MarketWatch
+    rss:
+      - https://feeds.content.dowjones.io/public/rss/mw_topstories
+      - https://feeds.content.dowjones.io/public/rss/mw_marketpulse
+    dominio: marketwatch.com
+    idioma: en
+
+  - nome: Business Insider
+    rss: https://feeds.businessinsider.com/custom/all
+    dominio: businessinsider.com
+    idioma: en
+
+  - nome: Cointelegraph
+    rss: https://cointelegraph.com/rss
+    dominio: cointelegraph.com
+    idioma: en
+
+  - nome: Decrypt
+    rss: https://decrypt.co/feed
+    dominio: decrypt.co
+    idioma: en
+
+  - nome: Bitcoin Magazine
+    rss: https://bitcoinmagazine.com/.rss/full/
+    dominio: bitcoinmagazine.com
+    idioma: en
+
+  - nome: CryptoSlate
+    rss: https://cryptoslate.com/feed/
+    dominio: cryptoslate.com
+    idioma: en
+
+  - nome: Livecoins
+    regiao: brasil
+    rss: https://livecoins.com.br/feed/
+    dominio: livecoins.com.br
+
+  # Política: opinião e repercussão
+  - nome: O Antagonista
+    regiao: brasil
+    rss: https://oantagonista.com.br/feed/
+    dominio: oantagonista.com.br
+
+  - nome: Conexão Política
+    regiao: brasil
+    rss: https://conexaopolitica.com.br/feed/
+    dominio: conexaopolitica.com.br
+
+  - nome: Revista Oeste
+    regiao: brasil
+    rss: https://revistaoeste.com/feed/
+    dominio: revistaoeste.com
+
+  - nome: CartaCapital
+    regiao: brasil
+    rss: https://www.cartacapital.com.br/feed/
+    dominio: cartacapital.com.br
+
+  # ======= BRASIL E AMÉRICA LATINA EM INGLÊS/ESPANHOL (edição em inglês) =====
+  - nome: Agência Brasil (English)
+    regiao: brasil
+    idioma: en
+    rss: https://agenciabrasil.ebc.com.br/en/rss/ultimasnoticias/feed.xml
+    dominio: agenciabrasil.ebc.com.br/en
+
+  - nome: The Rio Times
+    regiao: latam
+    idioma: en
+    rss: https://www.riotimesonline.com/feed/
+    dominio: riotimesonline.com
+
+  - nome: MercoPress
+    regiao: latam
+    idioma: en
+    rss: https://en.mercopress.com/rss
+    dominio: en.mercopress.com
+
+  - nome: Reuters Américas              # via Google Notícias
+    regiao: latam
+    idioma: en
+    dominio: reuters.com/world/americas
+
+  - nome: Buenos Aires Times             # via Google Notícias
+    regiao: latam
+    idioma: en
+    dominio: batimes.com.ar
+
+  - nome: Bloomberg Línea (espanhol)
+    regiao: latam
+    idioma: es
+    rss: https://www.bloomberglinea.com/arc/outboundfeeds/rss/?outputType=xml
+    dominio: bloomberglinea.com
+
+# ---------------------------------------------------------------------
+#  GOOGLE NOTÍCIAS — buscas por tema (últimas 24 h). Sempre tier 2:
+#  o Google indexa com atraso, então serve para repercussão.
+#  Cada linha roda em pt-BR (campo pt) e en-US (campo en).
+# ---------------------------------------------------------------------
+google_noticias:
+  janela: 1d
+  buscas:
+    - { pt: "dólar",          en: "dollar" }
+    - { pt: "Fed",            en: "Federal Reserve" }
+    - { pt: "bitcoin",        en: "bitcoin" }
+    - { pt: "Ibovespa",       en: "Ibovespa" }
+    - { pt: "juros",          en: "interest rates" }
+    - { pt: "inflação EUA",   en: "US inflation" }
+    - { pt: "ouro",           en: "gold price" }
+    - { pt: "petróleo",       en: "oil prices" }
+    - { pt: "Trump economia", en: "Trump economy" }
+    - { pt: "China economia", en: "China economy" }
+    # política brasileira (só em português)
+    - { pt: "Congresso Nacional" }
+    - { pt: "STF" }
+    - { pt: "Palácio do Planalto" }
+    - { pt: "política fiscal governo" }
+    # Brasil e América Latina em inglês (edição em inglês)
+    - { en: "Brazil economy",        regiao: brasil }
+    - { en: "Brazil politics",       regiao: brasil }
+    - { en: "Brazilian real",        regiao: brasil }
+    - { en: "Latin America markets", regiao: latam }
+    - { en: "Argentina economy",     regiao: latam }
+    - { en: "Mexico economy",        regiao: latam }
+
+# ---------------------------------------------------------------------
+#  EDIÇÕES — arquivos extras com um recorte do feed.
+#  Cada edição gera {nome}.json, {nome}.xml (últimas 2 h) e
+#  {nome}-novos.json (só o que entrou na última rodada).
+#  Entra no recorte: item de fonte com "regiao" da lista, OU item de
+#  qualquer outra fonte (X, Reuters, CNBC...) que cite uma das palavras.
+# ---------------------------------------------------------------------
+edicoes:
+  - nome: latam
+    descricao: "Brasil e América Latina, para a edição em inglês"
+    tiers: [1, 2]
+    regioes: [brasil, latam]
+    palavras: [brazil, brazilian, brasil, argentina, argentine, mexico, mexican,
+               chile, chilean, colombia, colombian, peru, peruvian, venezuela,
+               ecuador, uruguay, paraguay, bolivia, panama, "latin america",
+               latam, mercosur, mercosul, petrobras, ibovespa, bovespa, selic,
+               copom, banxico, pemex]
+
+# ---------------------------------------------------------------------
+#  ENVIO PARA O GROK BOT (webhook)
+#  Em vez de o Grok ler a URL a cada 5 min, o agregador manda para ele
+#  só as notícias novas, logo depois de cada rodada. Sem notícia nova,
+#  o Grok nem é acionado (não gasta uso). Nada se perde: se um envio
+#  falhar, a próxima rodada manda de novo.
+#  conteudo:       "novos" (tier 1) ou o nome de uma edição (ex.: latam)
+#  horario:        faixa no horário de Brasília em que o envio acontece
+#  a_cada_minutos: junta as notícias e manda no máximo a cada X minutos
+#  max_itens:      teto de notícias por envio
+#  A URL e a chave do webhook ficam nos segredos do GitHub, com os
+#  nomes de segredo_url e segredo_chave. Segredo vazio = envio desligado.
+# ---------------------------------------------------------------------
+webhooks:
+  - nome: grok-principal
+    conteudo: novos
+    horario: "00:00-23:59"
+    a_cada_minutos: 5
+    max_itens: 25
+    segredo_url: GROK_WEBHOOK_URL
+    segredo_chave: GROK_WEBHOOK_KEY
+
+  - nome: grok-ingles
+    conteudo: latam
+    horario: "00:00-06:00"
+    a_cada_minutos: 15
+    max_itens: 25
+    segredo_url: GROK_LATAM_WEBHOOK_URL
+    segredo_chave: GROK_LATAM_WEBHOOK_KEY
