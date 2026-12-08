@@ -93,6 +93,15 @@ jobs:
 
       - name: Publicar no GitHub Pages
         id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Esperar antes de tentar de novo
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+
+      - name: Publicar no GitHub Pages (2ª tentativa)
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
 
       - name: Manter o agendamento ativo
