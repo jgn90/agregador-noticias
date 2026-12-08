@@ -32,6 +32,9 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - name: Marcar o início
+        run: echo "INICIO=$(date +%s)" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v6
 
       - uses: actions/setup-python@v6
@@ -110,3 +113,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/atualizar-feed.yml/enable" > /dev/null
+
+      # Plano B: se o agendamento do GitHub não estiver disparando, a própria
+      # rodada agenda a próxima para ~5 min depois do seu início. Quando o
+      # agendamento do GitHub voltar a funcionar, isto para sozinho.
+      - name: Garantir a próxima rodada
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          WF="repos/${GITHUB_REPOSITORY}/actions/workflows/atualizar-feed.yml/runs"
+          agendadas=$(gh api "$WF?event=schedule&per_page=5" --jq '[.workflow_runs[] | select((now - (.created_at | fromdateiso8601)) < 900)] | length')
+          if [ "${agendadas:-0}" -gt 0 ]; then echo "Agendamento do GitHub funcionando."; exit 0; fi
+          for st in queued pending waiting; do
+            n=$(gh api "$WF?status=$st&per_page=1" --jq '.total_count')
+            if [ "${n:-0}" -gt 0 ]; then echo "Já há uma rodada na fila."; exit 0; fi
+          done
+          espera=$(( 290 - ( $(date +%s) - INICIO ) ))
+          if [ "$espera" -gt 0 ]; then sleep "$espera"; fi
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/atualizar-feed.yml/dispatches" -f ref=main
+          echo "Próxima rodada disparada."
