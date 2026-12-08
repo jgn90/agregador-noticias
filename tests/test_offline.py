@@ -456,3 +456,59 @@ def test_horario_que_vira_a_meia_noite():
     assert dentro_do_horario("22:00-06:00", ts(3, 0), tz)
     assert not dentro_do_horario("22:00-06:00", ts(14, 0), tz)
     assert dentro_do_horario("00:00-06:00", ts(5, 59), tz) and not dentro_do_horario("00:00-06:00", ts(6, 30), tz)
+
+
+def test_lote_de_15_min_com_urgentes(ambiente, monkeypatch):
+    a = ambiente
+    cfg = open(a["cfg"], encoding="utf-8").read() + """
+webhooks:
+  - nome: grok
+    conteudo: novos
+    a_cada_minutos: 15
+    urgentes_contas: [DeItaone]
+    max_caracteres_texto: 500
+    segredo_url: GROK_URL_TESTE
+"""
+    open(a["cfg"], "w", encoding="utf-8").write(cfg)
+    monkeypatch.setenv("GROK_URL_TESTE", "https://grok.exemplo/webhook/abc")
+    longo = "ZERO HEDGE LONG POST " + "palavra " * 1200
+    a["tweets"].append({"id": "501", "u": "FirstSquawk", "ts": T0 - 60, "text": longo})
+
+    app.executar(a["cfg"], a["saida"])                     # 1º lote (14:00)
+    corpo = a["mundo"]["posts"][-1]["json"]
+    assert corpo["tipo"] == "lote"
+    item = next(i for i in corpo["itens"] if i.get("link", "").endswith("/501"))
+    assert len(item["texto"]) <= 500 and "titulo" not in item       # texto curto, sem repetir o título
+    assert all("news.google.com" not in i.get("link", "") for i in corpo["itens"])
+    n_posts = len(a["mundo"]["posts"])
+
+    # +5 min: post comum -> espera o lote; post urgente -> vai na hora
+    a["relogio"]["agora"] = T0 + 300
+    a["tweets"].append({"id": "502", "u": "FirstSquawk", "ts": T0 + 250, "text": "COMMON HEADLINE ABOUT EUROPEAN GAS PRICES RISING TODAY AGAIN"})
+    app.executar(a["cfg"], a["saida"])
+    assert len(a["mundo"]["posts"]) == n_posts                     # nada urgente: Grok não é acionado
+    a["relogio"]["agora"] = T0 + 600
+    a["tweets"].append({"id": "503", "u": "DeItaone", "ts": T0 + 550, "text": "*FED CUTS RATES BY 50 BASIS POINTS IN SURPRISE EMERGENCY MOVE"})
+    app.executar(a["cfg"], a["saida"])
+    urg = a["mundo"]["posts"][-1]["json"]
+    assert urg["tipo"] == "urgentes" and [i["link"][-3:] for i in urg["itens"]] == ["503"]
+    assert urg["itens"][0]["urgente"] is True
+
+    # +15 min: lote normal leva o comum (502), sem repetir o urgente (503)
+    a["relogio"]["agora"] = T0 + 900
+    app.executar(a["cfg"], a["saida"])
+    lote = a["mundo"]["posts"][-1]["json"]
+    links = [i.get("link", "")[-3:] for i in lote["itens"]]
+    assert lote["tipo"] == "lote" and "502" in links and "503" not in links
+
+
+def test_lote_grande_vai_em_partes():
+    from zoneinfo import ZoneInfo
+    from agregador.webhooks import _partes, item_enxuto
+    tz = ZoneInfo("America/Sao_Paulo")
+    itens = [{"id": f"rss:{k}", "tier": 1, "fonte": "Valor", "titulo": f"Manchete {k}", "texto": "x " * 400,
+              "link": f"https://valor.globo.com/{k}", "publicado_ts": T0, "idioma": "pt"} for k in range(30)]
+    enx = [(i["id"], item_enxuto(i, tz, 500)) for i in itens]
+    partes = _partes(enx, 25, 8000)
+    assert len(partes) > 1 and sum(len(p) for p in partes) == 30
+    assert all(len(json.dumps([x for _, x in p], ensure_ascii=False)) <= 8000 for p in partes)

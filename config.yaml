@@ -429,23 +429,27 @@ edicoes:
 
 # ---------------------------------------------------------------------
 #  ENVIO PARA O GROK BOT (webhook)
-#  Em vez de o Grok ler a URL a cada 5 min, o agregador manda para ele
-#  só as notícias novas, logo depois de cada rodada. Sem notícia nova,
-#  o Grok nem é acionado (não gasta uso). Nada se perde: se um envio
-#  falhar, a próxima rodada manda de novo.
-#  conteudo:       "novos" (tier 1) ou o nome de uma edição (ex.: latam)
-#  horario:        faixa no horário de Brasília em que o envio acontece
-#  a_cada_minutos: junta as notícias e manda no máximo a cada X minutos
-#  max_itens:      teto de notícias por envio
-#  A URL e a chave do webhook ficam nos segredos do GitHub, com os
-#  nomes de segredo_url e segredo_chave. Segredo vazio = envio desligado.
+#  O agregador manda ao Grok só as notícias novas. Sem notícia nova, o
+#  Grok nem é acionado. Nada se perde: se um envio falhar, vai depois.
+#  conteudo:        "novos" (tier 1) ou o nome de uma edição (ex.: latam)
+#  horario:         faixa no horário de Brasília em que o envio acontece
+#  a_cada_minutos:  intervalo do lote normal
+#  urgentes_contas / urgentes_fontes: não esperam o lote; vão na rodada
+#                   seguinte (até 5 min). Lista vazia = tudo espera o lote.
+#  max_caracteres_texto: corta o texto de cada notícia
+#  max_itens / max_caracteres_por_envio: acima disso, o lote vai em partes
+#  A URL e a chave ficam nos segredos do GitHub (segredo_url / segredo_chave).
 # ---------------------------------------------------------------------
 webhooks:
   - nome: grok-principal
     conteudo: novos
     horario: "00:00-23:59"
-    a_cada_minutos: 5
+    a_cada_minutos: 15
+    urgentes_contas: [DeItaone, FirstSquawk]
+    urgentes_fontes: ["Federal Reserve", "Banco Central do Brasil", "Governo Federal — Economia", "Planalto", "IBGE"]
+    max_caracteres_texto: 500
     max_itens: 25
+    max_caracteres_por_envio: 8000
     segredo_url: GROK_WEBHOOK_URL
     segredo_chave: GROK_WEBHOOK_KEY
 
@@ -454,6 +458,8 @@ webhooks:
     conteudo: latam
     horario: "00:00-06:00"
     a_cada_minutos: 15
+    max_caracteres_texto: 500
     max_itens: 25
+    max_caracteres_por_envio: 8000
     segredo_url: GROK_WEBHOOK_URL
     segredo_chave: GROK_WEBHOOK_KEY
