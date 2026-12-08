@@ -449,10 +449,11 @@ webhooks:
     segredo_url: GROK_WEBHOOK_URL
     segredo_chave: GROK_WEBHOOK_KEY
 
+  # mesma rotina do Grok: ela sabe pelo campo "conteudo" que é a edição em inglês
   - nome: grok-ingles
     conteudo: latam
     horario: "00:00-06:00"
     a_cada_minutos: 15
     max_itens: 25
-    segredo_url: GROK_LATAM_WEBHOOK_URL
-    segredo_chave: GROK_LATAM_WEBHOOK_KEY
+    segredo_url: GROK_WEBHOOK_URL
+    segredo_chave: GROK_WEBHOOK_KEY

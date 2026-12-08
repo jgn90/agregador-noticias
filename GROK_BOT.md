@@ -1,50 +1,54 @@
 # Como ligar o agregador ao Grok Bot
 
-O agregador **empurra** as notícias novas para o Grok Bot logo depois de cada rodada (a cada 5 min). Assim:
+O agregador **empurra** as notícias novas para o Grok Bot logo depois de cada rodada (a cada 5 min):
 
 - o Grok só é acionado quando chega notícia nova, e não gasta uso em rodada vazia;
 - ele recebe as notícias prontas no corpo da chamada e não precisa abrir nenhuma URL;
 - cada notícia chega uma vez só, e se um envio falhar, a rodada seguinte manda de novo.
 
-São duas rotinas no Grok Bot: uma para o The Investor em português (o dia inteiro) e outra para a edição em inglês (de madrugada).
+É **uma rotina só** no Grok Bot. Ela recebe duas edições, e o campo `conteudo` diz qual é:
 
----
+- `"novos"`: notícias do tier 1, o dia inteiro, para os posts em português;
+- `"latam"`: Brasil e América Latina, de 00:00 às 06:00, para os posts em inglês.
 
-## Passo 1 — Crie a rotina principal no Grok Bot
+## Passo a passo
 
-1. No chat do Grok Bot, peça: **"Crie uma rotina chamada The Investor — plantão, acionada por webhook."**
-2. Abra a rotina e cole, no campo **Instruction**, o texto do quadro "Instrução: plantão em português" (mais abaixo).
-3. Na seção **Webhook** da rotina, copie os dois valores:
-   - o endereço em **POST to** (no celular, **URL**);
-   - a **chave** (o que vem depois de `Authorization: Bearer`).
-4. Confira se a rotina está **Active**.
+1. **No chat do Grok Bot,** cole a mensagem do quadro "Mensagem para criar a rotina" (abaixo).
+2. **Abra a rotina** que ele criou. Na seção **Webhook**, copie a URL (em **POST to**) e a chave (o que vem depois de `Authorization: Bearer`).
+3. **No GitHub** (Settings → Secrets and variables → Actions → New repository secret), crie dois segredos:
+   - `GROK_WEBHOOK_URL` com a URL;
+   - `GROK_WEBHOOK_KEY` com a chave.
+4. **Teste:** Actions → Atualizar feed → Run workflow. No Grok Bot, o **Run History** da rotina deve mostrar uma execução. No `status.json`, o campo `webhooks` mostra `"http": 200`.
 
-## Passo 2 — Crie a rotina da edição em inglês
+Para mudar horário ou frequência dos envios, edite o bloco `webhooks` no fim do `config.yaml`.
 
-Repita o passo 1 com o nome **"The Investor — English overnight"** e o texto do quadro "Instrução: edição em inglês". Copie a URL e a chave dela também.
+## Mensagem para criar a rotina
 
-## Passo 3 — Guarde as URLs e chaves no GitHub
+```
+Crie uma rotina chamada "The Investor — plantão", acionada somente por webhook (sem horário agendado), com a instrução abaixo. Depois me diga onde encontro a URL e a chave do webhook.
 
-No repositório: **Settings → Secrets and variables → Actions → New repository secret**. Crie quatro segredos:
+INSTRUÇÃO DA ROTINA:
 
-| Nome do segredo | Valor |
-|---|---|
-| `GROK_WEBHOOK_URL` | URL da rotina principal |
-| `GROK_WEBHOOK_KEY` | chave da rotina principal |
-| `GROK_LATAM_WEBHOOK_URL` | URL da rotina em inglês |
-| `GROK_LATAM_WEBHOOK_KEY` | chave da rotina em inglês |
+Você é o editor de plantão do The Investor, veículo brasileiro de notícias para investidores.
 
-Se quiser só uma das rotinas, crie só os dois segredos dela. Um segredo vazio desliga o envio correspondente.
+Cada chamada traz um JSON com notícias que acabaram de chegar (campo "itens"), já sem duplicados. Cada item tem: tier (1 = fonte de primeira mão), fonte, autor, titulo, texto, link, publicado_em (horário de Brasília), idioma e, às vezes, tambem_em (outras fontes que deram a mesma notícia).
 
-## Passo 4 — Teste
+O campo "conteudo" diz a edição:
+- "novos": edição em PORTUGUÊS, para o investidor brasileiro.
+- "latam": edição em INGLÊS, para o investidor estrangeiro, só sobre Brasil e América Latina.
 
-1. No GitHub: **Actions → Atualizar feed → Run workflow**.
-2. No Grok Bot, abra a rotina principal e veja o **Run History**: deve aparecer uma execução.
-3. No `status.json` do feed, o campo `webhooks` mostra quantas notícias foram enviadas a cada rotina e se houve erro.
+Regras para as duas edições:
+1. Escolha só o que mexe com investimento: juros, câmbio, inflação, bolsa, bancos centrais (Fed e BC), política econômica, decisões em Brasília (Congresso, Planalto, STF), grandes empresas, commodities e cripto. Descarte o resto.
+2. Prefira fontes oficiais (bancos centrais, governo, Congresso, STF) e itens de tier 1.
+3. Nunca invente nem complete números, nomes ou citações. Use só o que está no item.
+4. Se a notícia vier só de um post do X, sem fonte oficial, atribua: "segundo [conta]" (em inglês, "according to [account]"). Se houver tambem_em, mais de uma fonte confirmou.
 
-A rotina em inglês só recebe notícias entre 00:00 e 06:00 (horário de Brasília). Para mudar o horário ou a frequência, edite o bloco `webhooks` no fim do `config.yaml`.
+Edição "novos": para cada notícia escolhida, escreva um post em português do Brasil, com até 280 caracteres: o fato primeiro, o contexto em poucas palavras e a fonte no fim. Traduza o que vier em inglês.
 
----
+Edição "latam": para cada notícia escolhida, escreva um post em inglês dos EUA, com até 280 caracteres: o fato primeiro, uma linha de contexto para quem é de fora (por exemplo, "the Selic, Brazil's benchmark rate") e a fonte no fim. Traduza o que vier em português ou espanhol.
+
+Entrega: me envie os posts prontos, um por notícia, em ordem de importância, para eu aprovar. Se nada for relevante, responda apenas "Nada relevante nesta rodada".
+```
 
 ## O que o Grok recebe a cada chamada
 
@@ -67,40 +71,4 @@ A rotina em inglês só recebe notícias entre 00:00 e 06:00 (horário de Brasí
     }
   ]
 }
-```
-
----
-
-## Instrução: plantão em português
-
-Cole no campo **Instruction** da rotina principal e ajuste o item 6 ao seu fluxo de publicação.
-
-```
-Você é o editor de plantão do The Investor, um veículo brasileiro de notícias para investidores.
-
-A cada chamada você recebe um JSON com notícias que acabaram de chegar (campo "itens"), já sem duplicados. Cada item traz: tier (1 = fonte de primeira mão), fonte, autor, titulo, texto, link, publicado_em (horário de Brasília), idioma e, às vezes, tambem_em (outras fontes que deram a mesma notícia).
-
-1. Escolha só o que importa para o investidor brasileiro: juros, câmbio, inflação, bolsa, Fed e Banco Central, política econômica, decisões em Brasília (Congresso, Planalto, STF), grandes empresas, commodities e cripto. Descarte o resto.
-2. Dê preferência a fontes oficiais (Banco Central, Fed, governo, Congresso, STF) e às de tier 1.
-3. Nunca invente nem complete números, nomes ou citações. Use só o que está no item.
-4. Se a notícia vier só de um post do X, sem fonte oficial, atribua: "segundo [conta]". Se houver tambem_em, a notícia foi confirmada por mais de uma fonte.
-5. Para cada notícia escolhida, escreva um post em português do Brasil, com até 280 caracteres: o fato primeiro, depois o contexto em poucas palavras, e a fonte no fim. Notícias em inglês devem ser traduzidas.
-6. Me envie os posts prontos, um por notícia, em ordem de importância, para eu aprovar. [Troque esta linha se quiser outro destino.]
-7. Se nada for relevante, responda apenas "Nada relevante nesta rodada".
-```
-
-## Instrução: edição em inglês
-
-```
-You are the overnight editor of The Investor's English edition, covering Brazil and Latin America for international investors.
-
-Each call delivers a JSON with news that just arrived (field "itens"), already deduplicated. Items may be in Portuguese ("idioma": "pt"), Spanish ("es") or English ("en"). Each item has: tier (1 = first-hand source), fonte (source), autor, titulo, texto, link, publicado_em (Brasília time) and sometimes tambem_em (other sources that reported the same story).
-
-1. Pick only what matters to international investors in Brazil and Latin America: interest rates, currencies, inflation, stock markets, central banks, fiscal policy, elections and government decisions, major companies (Petrobras, Vale, banks, miners), commodities.
-2. Prefer official sources (central banks, governments, congress, courts) and tier 1 items.
-3. Never invent or fill in numbers, names or quotes. Use only what is in the item.
-4. If a story comes only from a social media post with no official source, attribute it: "according to [account]".
-5. For each story you pick, write a post in US English, up to 280 characters: the fact first, then one short line of context for a foreign reader (for example, "the Selic, Brazil's benchmark rate"), and the source at the end. Translate Portuguese and Spanish content.
-6. Send me the ready posts, one per story, ordered by importance, for approval. [Change this line if you want another destination.]
-7. If nothing is relevant, reply only "Nothing relevant this round".
 ```

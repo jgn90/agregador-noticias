@@ -124,7 +124,7 @@ Abra `https://SEU_USUARIO.github.io/NOME_DO_REPO/` (página com os links) e o `s
 No `status.json`, o campo `fontes_com_erro` lista o que falhou e por quê. Fontes com `"via_google_noticias": true` estão sendo lidas pelo Google Notícias porque o RSS delas bloqueou ou caiu. Nada precisa ser feito.
 
 ### 7. Ligue o Grok Bot (opcional)
-O agregador pode **mandar as notícias novas direto para o Grok Bot** depois de cada rodada, só quando houver novidade. O passo a passo e os textos prontos das rotinas (português e inglês) estão em **`GROK_BOT.md`**.
+O agregador pode **mandar as notícias novas direto para o Grok Bot** depois de cada rodada, só quando houver novidade. O passo a passo e a mensagem pronta para criar a rotina (português e inglês numa rotina só) estão em **`GROK_BOT.md`**.
 
 ---
 
