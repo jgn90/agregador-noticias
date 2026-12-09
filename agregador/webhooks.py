@@ -14,6 +14,7 @@ import json
 import os
 from datetime import datetime, time as dtime
 
+from .relevancia import Relevancia
 from .util import formatar_data
 
 
@@ -84,6 +85,7 @@ def _partes(itens: list, max_itens: int, max_chars: int) -> list[list]:
 def enviar_webhooks(sessao, cfg: dict, estado: dict, agora: int, tz, conjuntos: dict) -> dict:
     status = {}
     est = estado.setdefault("webhooks", {})
+    rel = Relevancia(cfg.get("relevancia"))
     for w in cfg.get("webhooks") or []:
         nome = str(w.get("nome") or "webhook")
         conteudo = str(w.get("conteudo") or "novos")
@@ -113,17 +115,24 @@ def enviar_webhooks(sessao, cfg: dict, estado: dict, agora: int, tz, conjuntos: 
         ja = set(e.get("enviados_ids") or [])
         pendentes = [i for i in conjuntos.get(conteudo, [])
                      if (cursor is None or i.get("visto_ts", 0) > cursor) and i["id"] not in ja]
-        lote = pendentes if hora_do_lote else [i for i in pendentes if urgente(i)]
+        candidatos = pendentes if hora_do_lote else [i for i in pendentes if urgente(i)]
         tipo = "lote" if hora_do_lote else "urgentes"
+        filtrar = w.get("filtrar", True)
+        lote = [i for i in candidatos if not filtrar or rel.relevante(i, sempre=urgente(i))]
+        descartados = len(candidatos) - len(lote)
+        # as melhores primeiro: urgente, tier 1, confirmada por outras fontes, termos de mercado
+        lote.sort(key=lambda i: (-rel.pontos(i, urgente(i)), -i["publicado_ts"]))
+        lote = lote[: int(w.get("max_itens_por_lote", 10))]
 
         if not lote:
             if hora_do_lote:
                 e["ultimo_envio_ts"], e["ultimo_lote_ts"], e["enviados_ids"] = agora, agora, []
-            status[nome] = {"ok": True, "enviados": 0,
-                            "observacao": "nada novo" if hora_do_lote else "aguardando o próximo lote (nenhuma urgente)"}
+            elif candidatos:
+                e["enviados_ids"] = sorted(ja | {i["id"] for i in candidatos})   # urgentes irrelevantes
+            obs = ("nada relevante: lote não enviado" if candidatos else "nada novo") if hora_do_lote \
+                else "aguardando o próximo lote (nenhuma urgente relevante)"
+            status[nome] = {"ok": True, "enviados": 0, "descartados_pelo_filtro": descartados, "observacao": obs}
             continue
-
-        lote = sorted(lote, key=lambda i: (not urgente(i), -i["publicado_ts"]))
         max_texto = int(w.get("max_caracteres_texto", 500))
         enxutos = [(i["id"], item_enxuto(i, tz, max_texto, urgente(i))) for i in lote]
         partes = _partes(enxutos, int(w.get("max_itens", 25)), int(w.get("max_caracteres_por_envio", 8000)))
@@ -152,8 +161,10 @@ def enviar_webhooks(sessao, cfg: dict, estado: dict, agora: int, tz, conjuntos: 
             continue
         if hora_do_lote:
             e["ultimo_envio_ts"], e["ultimo_lote_ts"], e["enviados_ids"] = agora, agora, []
-        else:
-            e["enviados_ids"] = sorted(ja)
+        else:   # urgentes: as que ficaram fora do top também não voltam no lote
+            e["enviados_ids"] = sorted(ja | {i["id"] for i in candidatos})
         e["ultimo_ok_ts"] = agora
-        status[nome] = {"ok": True, "tipo": tipo, "enviados": enviados, "partes": len(partes), "http": 200}
+        status[nome] = {"ok": True, "tipo": tipo, "enviados": enviados, "descartados_pelo_filtro": descartados,
+                        "fora_do_top": max(0, len(candidatos) - descartados - enviados),
+                        "partes": len(partes), "http": 200}
     return status

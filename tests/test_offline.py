@@ -471,7 +471,7 @@ webhooks:
 """
     open(a["cfg"], "w", encoding="utf-8").write(cfg)
     monkeypatch.setenv("GROK_URL_TESTE", "https://grok.exemplo/webhook/abc")
-    longo = "ZERO HEDGE LONG POST " + "palavra " * 1200
+    longo = "OIL MARKET UPDATE " + "palavra " * 1200
     a["tweets"].append({"id": "501", "u": "FirstSquawk", "ts": T0 - 60, "text": longo})
 
     app.executar(a["cfg"], a["saida"])                     # 1º lote (14:00)
@@ -512,3 +512,39 @@ def test_lote_grande_vai_em_partes():
     partes = _partes(enx, 25, 8000)
     assert len(partes) > 1 and sum(len(p) for p in partes) == 30
     assert all(len(json.dumps([x for _, x in p], ensure_ascii=False)) <= 8000 for p in partes)
+
+
+def test_filtro_e_top_10(ambiente, monkeypatch):
+    a = ambiente
+    cfg = open(a["cfg"], encoding="utf-8").read() + """
+webhooks:
+  - nome: grok
+    conteudo: novos
+    a_cada_minutos: 30
+    max_itens_por_lote: 10
+    segredo_url: GROK_URL_TESTE
+"""
+    open(a["cfg"], "w", encoding="utf-8").write(cfg)
+    monkeypatch.setenv("GROK_URL_TESTE", "https://grok.exemplo/webhook/abc")
+    for k in range(14):
+        a["tweets"].append({"id": f"6{k:02d}", "u": "FirstSquawk", "ts": T0 - 60 - k,
+                            "text": f"US TREASURY YIELDS RISE AS INFLATION DATA SURPRISES NUMBER {k}"})
+    a["tweets"].append({"id": "699", "u": "FirstSquawk", "ts": T0 - 30,
+                        "text": "FLAMENGO WINS THE BRASILEIRAO FINAL AGAINST PALMEIRAS IN RIO"})
+    app.executar(a["cfg"], a["saida"])
+    corpo = a["mundo"]["posts"][-1]["json"]
+    links = [i.get("link", "") for i in corpo["itens"]]
+    assert len(corpo["itens"]) == 10                                   # só as 10 melhores
+    assert not any(l.endswith("/699") for l in links)                 # esporte fica de fora
+    st = ler(a["saida"], "status.json")["webhooks"]["grok"]
+    assert st["descartados_pelo_filtro"] >= 1 and st["fora_do_top"] > 0
+
+    # 30 min depois, só notícia irrelevante: o lote não é enviado
+    n = len(a["mundo"]["posts"])
+    a["relogio"]["agora"] = T0 + 1800
+    a["tweets"].append({"id": "700", "u": "FirstSquawk", "ts": T0 + 1700, "text": "SINGER ANNOUNCES WORLD TOUR AFTER GRAMMY WIN LAST NIGHT"})
+    a["mundo"]["sites"]["infomoney.com.br/feed"].status_code = 500
+    a["mundo"]["google"].clear()
+    app.executar(a["cfg"], a["saida"])
+    assert len(a["mundo"]["posts"]) == n
+    assert "nada relevante" in ler(a["saida"], "status.json")["webhooks"]["grok"]["observacao"]

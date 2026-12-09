@@ -436,6 +436,8 @@ edicoes:
 #  a_cada_minutos:  intervalo do lote normal
 #  urgentes_contas / urgentes_fontes: não esperam o lote; vão na rodada
 #                   seguinte (até 5 min). Lista vazia = tudo espera o lote.
+#  filtrar:         só manda o que é relevante (veja o bloco "relevancia")
+#  max_itens_por_lote: manda só as N melhores; sem nada relevante, não manda
 #  max_caracteres_texto: corta o texto de cada notícia
 #  max_itens / max_caracteres_por_envio: acima disso, o lote vai em partes
 #  A URL e a chave ficam nos segredos do GitHub (segredo_url / segredo_chave).
@@ -444,9 +446,11 @@ webhooks:
   - nome: grok-principal
     conteudo: novos
     horario: "00:00-23:59"
-    a_cada_minutos: 15
+    a_cada_minutos: 30
     urgentes_contas: [DeItaone, FirstSquawk]
     urgentes_fontes: ["Federal Reserve", "Banco Central do Brasil", "Governo Federal — Economia", "Planalto", "IBGE"]
+    filtrar: true                 # só mercado, economia, política BR/EUA, geopolítica, tecnologia e cripto
+    max_itens_por_lote: 10        # as 10 melhores; sem nada relevante, o lote não é enviado
     max_caracteres_texto: 500
     max_itens: 25
     max_caracteres_por_envio: 8000
@@ -458,8 +462,21 @@ webhooks:
     conteudo: latam
     horario: "00:00-06:00"
     a_cada_minutos: 15
+    filtrar: true                 # só mercado, economia, política BR/EUA, geopolítica, tecnologia e cripto
+    max_itens_por_lote: 10        # as 10 melhores; sem nada relevante, o lote não é enviado
     max_caracteres_texto: 500
     max_itens: 25
     max_caracteres_por_envio: 8000
     segredo_url: GROK_WEBHOOK_URL
     segredo_chave: GROK_WEBHOOK_KEY
+
+# ---------------------------------------------------------------------
+#  FILTRO DE RELEVÂNCIA (para o que vai ao Grok)
+#  Entra: mercado, economia, política do Brasil e dos EUA, geopolítica,
+#  tecnologia e cripto. Sai: regional, institucional, celebridade e
+#  esporte. As listas principais ficam no código (agregador/relevancia.py);
+#  aqui dá para acrescentar palavras. Escreva sem acento e em minúsculas.
+# ---------------------------------------------------------------------
+relevancia:
+  incluir_extra: []     # ex.: [embraer, "reforma administrativa"]
+  excluir_extra: []     # ex.: [loteria, "previsao do tempo"]
