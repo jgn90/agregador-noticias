@@ -1,0 +1,465 @@
+{
+  "gerado_em": "2026-12-12T10:19:52-03:00",
+  "gerado_ts": 1797081592,
+  "segundos": 7.2,
+  "itens_no_feed": 11981,
+  "itens_ultimas_2h": 298,
+  "itens_tier1_ultimas_2h": 56,
+  "novos_tier1_nesta_rodada": 3,
+  "edicoes": {
+    "latam": {
+      "ultimas_2h": 95,
+      "novos": 5
+    }
+  },
+  "webhooks": {
+    "grok-principal": {
+      "ok": true,
+      "enviados": 0,
+      "descartados_pelo_filtro": 0,
+      "observacao": "aguardando o próximo lote (nenhuma urgente relevante)"
+    },
+    "grok-ingles": {
+      "ok": true,
+      "observacao": "fora do horário (00:00-06:00)"
+    }
+  },
+  "novos_nesta_execucao": 16,
+  "fontes_com_erro": [
+    "X"
+  ],
+  "fontes": {
+    "X": {
+      "tipo": "x",
+      "provedor": "twitterapi_io",
+      "ok": false,
+      "itens_lidos": 0,
+      "erros": [
+        "twitterapi.io HTTP 402: {\"error\":\"Unauthorized\",\"message\":\"Credits is not enough.Please recharge at https://twitterapi.io/payment (sign in with the account that owns this API key and add credits; your API key stays the same)"
+      ],
+      "posts_por_conta_no_mes": [
+        {
+          "conta": "@FirstSquawk",
+          "posts": 353,
+          "custo_usd": 0.05
+        },
+        {
+          "conta": "@zerohedge",
+          "posts": 115,
+          "custo_usd": 0.02
+        },
+        {
+          "conta": "@WuBlockchain",
+          "posts": 15,
+          "custo_usd": 0.0
+        },
+        {
+          "conta": "@KobeissiLetter",
+          "posts": 13,
+          "custo_usd": 0.0
+        },
+        {
+          "conta": "@DeItaone",
+          "posts": 9,
+          "custo_usd": 0.0
+        },
+        {
+          "conta": "@NickTimiraos",
+          "posts": 1,
+          "custo_usd": 0.0
+        }
+      ],
+      "chamadas": 1,
+      "janela_desde": "2026-12-12T07:19:52Z",
+      "custo_execucao_usd": 0.0,
+      "custo_mes_estimado_usd": 0.1
+    },
+    "Bloomberg Línea Brasil": {
+      "tipo": "site",
+      "tier": 2,
+      "ok": true,
+      "itens_lidos": 100,
+      "via_google_noticias": false,
+      "erros": [],
+      "segundos": 0.9
+    },
+    "Brazil Journal": {
+      "tipo": "site",
+      "tier": 2,
+      "ok": true,
+      "itens_lidos": 15,
+      "via_google_noticias": false,
+      "erros": [],
+      "segundos": 2.5
+    },
+    "Business Insider": {
+      "tipo": "site",
+      "tier": 2,
+      "ok": true,
+      "itens_lidos": 20,
+      "via_google_noticias": false,
+      "erros": [],
+      "segundos": 0.4
+    },
+    "CNBC": {
+      "tipo": "site",
+      "tier": 1,
+      "ok": true,
+      "itens_lidos": 90,
+      "via_google_noticias": false,
+      "erros": [],
+      "segundos": 0.3
+    },
+    "CNN Brasil": {
+      "tipo": "site",
+      "tier": 1,
+      "ok": true,
+      "itens_lidos": 100,
+      "via_google_noticias": true,
+      "erros": [
+        "https://www.cnnbrasil.com.br/politica/feed/: HTTP 404",
+        "https://www.cnnbrasil.com.br/economia/feed/: HTTP 404"
+      ],
+      "segundos": 1.1
+    },
+    "Cointelegraph": {
+      "tipo": "site",
+      "tier": 2,
+      "ok": true,
+      "itens_lidos": 30,
+      "via_google_noticias": false,
+      "erros": [],
+      "segundos": 0.3
+    },
+    "Conexão Política": {
+      "tipo": "site",
+      "tier": 2,
+      "ok": true,
+      "itens_lidos": 20,
+      "via_google_noticias": false,
+      "erros": [],
+      "segundos": 1.5
+    },
+    "Estadão Economia": {
+      "tipo": "site",
+      "tier": 1,
+      "ok": true,
+      "itens_lidos": 20,
+      "via_google_noticias": false,
+      "erros": [],
+      "segundos": 0.4
+    },
+    "Estadão Política": {
+      "tipo": "site",
+      "tier": 1,
+      "ok": true,
+      "itens_lidos": 20,
+      "via_google_noticias": false,
+      "erros": [],
+      "segundos": 0.6
+    },
+    "FT Markets": {
+      "tipo": "site",
+      "tier": 1,
+      "ok": true,
+      "itens_lidos": 25,
+      "via_google_noticias": false,
+      "erros": [],
+      "segundos": 0.5
+    },
+    "Folha Poder": {
+      "tipo": "site",
+      "tier": 1,
+      "ok": true,
+      "itens_lidos": 100,
+      "via_google_noticias": false,
+      "erros": [],
+      "segundos": 1.4
+    },
+    "InfoMoney": {
+      "tipo": "site",
+      "tier": 1,
+      "ok": true,
+      "itens_lidos": 10,
+      "via_google_noticias": false,
+      "erros": [],
+      "segundos": 0.5
+    },
+    "InvestNews": {
+      "tipo": "site",
+      "tier": 2,
+      "ok": true,
+      "itens_lidos": 30,
+      "via_google_noticias": false,
+      "erros": [],
+      "segundos": 0.5
+    },
+    "Investing.com": {
+      "tipo": "site",
+      "tier": 2,
+      "ok": true,
+      "itens_lidos": 20,
+      "via_google_noticias": false,
+      "erros": [],
+      "segundos": 0.6
+    },
+    "Metrópoles — Política": {
+      "tipo": "site",
+      "tier": 1,
+      "ok": true,
+      "itens_lidos": 7,
+      "via_google_noticias": true,
+      "erros": [],
+      "segundos": 0.8
+    },
+    "NeoFeed": {
+      "tipo": "site",
+      "tier": 2,
+      "ok": true,
+      "itens_lidos": 10,
+      "via_google_noticias": false,
+      "erros": [],
+      "segundos": 0.8
+    },
+    "O Antagonista": {
+      "tipo": "site",
+      "tier": 2,
+      "ok": true,
+      "itens_lidos": 15,
+      "via_google_noticias": false,
+      "erros": [],
+      "segundos": 0.5
+    },
+    "Poder360": {
+      "tipo": "site",
+      "tier": 1,
+      "ok": true,
+      "itens_lidos": 10,
+      "via_google_noticias": false,
+      "erros": [],
+      "segundos": 0.3
+    },
+    "Reuters": {
+      "tipo": "site",
+      "tier": 1,
+      "ok": true,
+      "itens_lidos": 100,
+      "via_google_noticias": true,
+      "erros": [],
+      "segundos": 0.6
+    },
+    "Reuters Américas": {
+      "tipo": "site",
+      "tier": 2,
+      "ok": true,
+      "itens_lidos": 8,
+      "via_google_noticias": true,
+      "erros": [],
+      "segundos": 0.3
+    },
+    "Revista Oeste": {
+      "tipo": "site",
+      "tier": 1,
+      "ok": true,
+      "itens_lidos": 10,
+      "via_google_noticias": false,
+      "erros": [],
+      "segundos": 0.4
+    },
+    "Valor Econômico": {
+      "tipo": "site",
+      "tier": 1,
+      "ok": true,
+      "itens_lidos": 100,
+      "via_google_noticias": false,
+      "erros": [],
+      "segundos": 2.7
+    },
+    "WSJ Markets": {
+      "tipo": "site",
+      "tier": 1,
+      "ok": true,
+      "itens_lidos": 61,
+      "via_google_noticias": false,
+      "erros": [],
+      "segundos": 0.2
+    },
+    "g1 Política": {
+      "tipo": "site",
+      "tier": 1,
+      "ok": true,
+      "itens_lidos": 100,
+      "via_google_noticias": false,
+      "erros": [],
+      "segundos": 2.6
+    },
+    "Google Notícias en: Argentina economy": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 42,
+      "erros": []
+    },
+    "Google Notícias en: Brazil economy": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 36,
+      "erros": []
+    },
+    "Google Notícias en: Brazil politics": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 33,
+      "erros": []
+    },
+    "Google Notícias en: Brazilian real": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 42,
+      "erros": []
+    },
+    "Google Notícias en: China economy": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 54,
+      "erros": []
+    },
+    "Google Notícias en: Federal Reserve": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 100,
+      "erros": []
+    },
+    "Google Notícias en: Ibovespa": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 3,
+      "erros": []
+    },
+    "Google Notícias en: Latin America markets": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 51,
+      "erros": []
+    },
+    "Google Notícias en: Mexico economy": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 53,
+      "erros": []
+    },
+    "Google Notícias en: Trump economy": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 81,
+      "erros": []
+    },
+    "Google Notícias en: US inflation": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 78,
+      "erros": []
+    },
+    "Google Notícias en: bitcoin": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 100,
+      "erros": []
+    },
+    "Google Notícias en: dollar": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 100,
+      "erros": []
+    },
+    "Google Notícias en: gold price": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 100,
+      "erros": []
+    },
+    "Google Notícias en: interest rates": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 100,
+      "erros": []
+    },
+    "Google Notícias en: oil prices": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 100,
+      "erros": []
+    },
+    "Google Notícias pt: China economia": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 57,
+      "erros": []
+    },
+    "Google Notícias pt: Fed": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 82,
+      "erros": []
+    },
+    "Google Notícias pt: Ibovespa": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 100,
+      "erros": []
+    },
+    "Google Notícias pt: Palácio do Planalto": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 44,
+      "erros": []
+    },
+    "Google Notícias pt: Trump economia": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 51,
+      "erros": []
+    },
+    "Google Notícias pt: bitcoin": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 100,
+      "erros": []
+    },
+    "Google Notícias pt: dólar": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 100,
+      "erros": []
+    },
+    "Google Notícias pt: inflação EUA": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 51,
+      "erros": []
+    },
+    "Google Notícias pt: juros": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 100,
+      "erros": []
+    },
+    "Google Notícias pt: ouro": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 100,
+      "erros": []
+    },
+    "Google Notícias pt: petróleo": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 100,
+      "erros": []
+    },
+    "Google Notícias pt: política fiscal governo": {
+      "tipo": "google_noticias",
+      "ok": true,
+      "itens_lidos": 64,
+      "erros": []
+    }
+  }
+}

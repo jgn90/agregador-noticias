@@ -1,0 +1,31 @@
+{
+  "x": {
+    "mes": "2026-12",
+    "custo_mes_usd": 0.1005,
+    "posts_mes_por_conta": {
+      "@zerohedge": 115,
+      "@FirstSquawk": 353,
+      "@DeItaone": 9,
+      "@KobeissiLetter": 13,
+      "@WuBlockchain": 15,
+      "@NickTimiraos": 1
+    },
+    "ultimo_inicio_ts": 1796826097
+  },
+  "webhooks": {
+    "grok-principal": {
+      "ultimo_envio_ts": 1797080984,
+      "ultimo_ok_ts": 1797080984,
+      "enviados_ids": [],
+      "ultimo_lote_ts": 1797080984
+    },
+    "grok-ingles": {
+      "ultimo_envio_ts": 1797081592,
+      "enviados_ids": [],
+      "ultimo_lote_ts": 1797065395,
+      "ultimo_ok_ts": 1797065395
+    }
+  },
+  "ultima_execucao_ts": 1797081592,
+  "execucoes": 1012
+}
