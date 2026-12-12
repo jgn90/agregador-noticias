@@ -91,37 +91,6 @@ x:
 # ---------------------------------------------------------------------
 sites:
 
-  # ===================== TIER 1 — fontes oficiais =====================
-  - nome: Truth Social (Donald Trump)      # arquivo público dos posts de Trump
-    tier: 1
-    rss: https://trumpstruth.org/feed
-    idioma: en
-
-  - nome: Federal Reserve
-    tier: 1
-    rss: https://www.federalreserve.gov/feeds/press_all.xml
-    dominio: federalreserve.gov
-    idioma: en
-
-  - nome: Banco Central do Brasil
-    regiao: brasil
-    tier: 1
-    rss:
-      - https://www.bcb.gov.br/api/feed/sitebcb/sitefeeds/notasImprensa?ano={ano}
-      - https://www.bcb.gov.br/api/feed/sitebcb/sitefeeds/noticias?ano={ano}
-    dominio: bcb.gov.br
-
-  - nome: Governo Federal — Economia        # Fazenda, Tesouro, Planalto
-    regiao: brasil
-    tier: 1
-    rss: https://www.gov.br/pt-br/noticias/financas-impostos-e-gestao-publica/RSS
-    dominio: gov.br/fazenda
-
-  - nome: IBGE                              # IPCA, PIB, desemprego (via Google)
-    regiao: brasil
-    tier: 1
-    dominio: agenciadenoticias.ibge.gov.br
-
   # ============ TIER 1 — veículos mais rápidos em mercado =============
   - nome: Valor Econômico
     regiao: brasil
@@ -167,50 +136,6 @@ sites:
     dominio: ft.com
     idioma: en
 
-  - nome: The Block
-    tier: 1
-    rss: https://www.theblock.co/rss.xml
-    dominio: theblock.co
-    idioma: en
-
-  - nome: CoinDesk
-    tier: 1
-    rss: https://www.coindesk.com/arc/outboundfeeds/rss/
-    dominio: coindesk.com
-    idioma: en
-
-  # ============ TIER 1 — política brasileira (fontes oficiais) ========
-  - nome: Planalto
-    regiao: brasil
-    tier: 1
-    rss: https://www.gov.br/planalto/pt-br/acompanhe-o-planalto/noticias/RSS
-    dominio: gov.br/planalto
-
-  - nome: Agência Câmara
-    regiao: brasil
-    tier: 1
-    rss:
-      - http://www2.camara.gov.br/agencia-app/agenciaCamaraRSS/POLITICA
-      - http://www2.camara.gov.br/agencia-app/agenciaCamaraRSS/ECONOMIA
-    dominio: camara.leg.br/noticias
-
-  - nome: Agência Senado                     # sem RSS confirmado -> Google
-    regiao: brasil
-    tier: 1
-    dominio: www12.senado.leg.br/noticias
-
-  - nome: STF
-    regiao: brasil
-    tier: 1
-    rss: https://noticias.stf.jus.br/feed/
-    dominio: noticias.stf.jus.br
-
-  - nome: Agência Brasil — Política          # agência pública (EBC)
-    regiao: brasil
-    tier: 1
-    rss: https://agenciabrasil.ebc.com.br/rss/politica/feed.xml
-    dominio: agenciabrasil.ebc.com.br/politica
-
   # ============ TIER 1 — política brasileira (redações em Brasília) ===
   - nome: Poder360
     regiao: brasil
@@ -254,21 +179,6 @@ sites:
     dominio: cnnbrasil.com.br
 
   # ===================== TIER 2 — contexto ============================
-  - nome: Folha Mercado
-    regiao: brasil
-    rss: https://feeds.folha.uol.com.br/mercado/rss091.xml
-    dominio: folha.uol.com.br/mercado
-
-  - nome: g1 Economia
-    regiao: brasil
-    rss: https://g1.globo.com/rss/g1/economia/
-    dominio: g1.globo.com/economia
-
-  - nome: Exame Invest
-    regiao: brasil
-    rss: https://exame.com/invest/feed/
-    dominio: exame.com/invest
-
   - nome: Bloomberg Línea Brasil
     regiao: brasil
     rss: https://www.bloomberglinea.com.br/arc/outboundfeeds/rss/?outputType=xml
@@ -285,13 +195,6 @@ sites:
       - https://www.investing.com/rss/news.rss
     dominio: investing.com
 
-  - nome: MarketWatch
-    rss:
-      - https://feeds.content.dowjones.io/public/rss/mw_topstories
-      - https://feeds.content.dowjones.io/public/rss/mw_marketpulse
-    dominio: marketwatch.com
-    idioma: en
-
   - nome: Business Insider
     rss: https://feeds.businessinsider.com/custom/all
     dominio: businessinsider.com
@@ -302,27 +205,17 @@ sites:
     dominio: cointelegraph.com
     idioma: en
 
-  - nome: Decrypt
-    rss: https://decrypt.co/feed
-    dominio: decrypt.co
-    idioma: en
-
-  - nome: Bitcoin Magazine
-    rss: https://bitcoinmagazine.com/.rss/full/
-    dominio: bitcoinmagazine.com
-    idioma: en
-
-  - nome: CryptoSlate
-    rss: https://cryptoslate.com/feed/
-    dominio: cryptoslate.com
-    idioma: en
-
-  - nome: Livecoins
-    regiao: brasil
-    rss: https://livecoins.com.br/feed/
-    dominio: livecoins.com.br
-
   # Política: opinião e repercussão
+  - nome: Brazil Journal                     # empresas e mercado
+    regiao: brasil
+    rss: https://braziljournal.com/feed/
+    dominio: braziljournal.com
+
+  - nome: NeoFeed                            # empresas, tech e startups
+    regiao: brasil
+    rss: https://neofeed.com.br/feed/
+    dominio: neofeed.com.br
+
   - nome: O Antagonista
     regiao: brasil
     rss: https://oantagonista.com.br/feed/
@@ -335,48 +228,15 @@ sites:
 
   - nome: Revista Oeste
     regiao: brasil
+    tier: 1
     rss: https://revistaoeste.com/feed/
     dominio: revistaoeste.com
 
-  - nome: CartaCapital
-    regiao: brasil
-    rss: https://www.cartacapital.com.br/feed/
-    dominio: cartacapital.com.br
-
   # ======= BRASIL E AMÉRICA LATINA EM INGLÊS/ESPANHOL (edição em inglês) =====
-  - nome: Agência Brasil (English)
-    regiao: brasil
-    idioma: en
-    rss: https://agenciabrasil.ebc.com.br/en/rss/ultimasnoticias/feed.xml
-    dominio: agenciabrasil.ebc.com.br/en
-
-  - nome: The Rio Times
-    regiao: latam
-    idioma: en
-    rss: https://www.riotimesonline.com/feed/
-    dominio: riotimesonline.com
-
-  - nome: MercoPress
-    regiao: latam
-    idioma: en
-    rss: https://en.mercopress.com/rss
-    dominio: en.mercopress.com
-
   - nome: Reuters Américas              # via Google Notícias
     regiao: latam
     idioma: en
     dominio: reuters.com/world/americas
-
-  - nome: Buenos Aires Times             # via Google Notícias
-    regiao: latam
-    idioma: en
-    dominio: batimes.com.ar
-
-  - nome: Bloomberg Línea (espanhol)
-    regiao: latam
-    idioma: es
-    rss: https://www.bloomberglinea.com/arc/outboundfeeds/rss/?outputType=xml
-    dominio: bloomberglinea.com
 
 # ---------------------------------------------------------------------
 #  GOOGLE NOTÍCIAS — buscas por tema (últimas 24 h). Sempre tier 2:
@@ -397,8 +257,6 @@ google_noticias:
     - { pt: "Trump economia", en: "Trump economy" }
     - { pt: "China economia", en: "China economy" }
     # política brasileira (só em português)
-    - { pt: "Congresso Nacional" }
-    - { pt: "STF" }
     - { pt: "Palácio do Planalto" }
     - { pt: "política fiscal governo" }
     # Brasil e América Latina em inglês (edição em inglês)
@@ -448,7 +306,7 @@ webhooks:
     horario: "00:00-23:59"
     a_cada_minutos: 30
     urgentes_contas: [DeItaone, FirstSquawk]
-    urgentes_fontes: ["Federal Reserve", "Banco Central do Brasil", "Governo Federal — Economia", "Planalto", "IBGE"]
+    urgentes_fontes: []           # as fontes oficiais saíram da lista em 11/12
     filtrar: true                 # só mercado, economia, política BR/EUA, geopolítica, tecnologia e cripto
     max_itens_por_lote: 10        # as 10 melhores; sem nada relevante, o lote não é enviado
     max_caracteres_texto: 500
