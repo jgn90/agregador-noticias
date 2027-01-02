@@ -1,0 +1,24 @@
+{
+  "x": {
+    "mes": "2027-01",
+    "custo_mes_usd": 0.0,
+    "posts_mes_por_conta": {},
+    "ultimo_inicio_ts": 1796826097
+  },
+  "webhooks": {
+    "grok-principal": {
+      "ultimo_envio_ts": 1798907218,
+      "ultimo_ok_ts": 1798907218,
+      "enviados_ids": [],
+      "ultimo_lote_ts": 1798907218
+    },
+    "grok-ingles": {
+      "ultimo_envio_ts": 1798908119,
+      "enviados_ids": [],
+      "ultimo_lote_ts": 1798879689,
+      "ultimo_ok_ts": 1798879689
+    }
+  },
+  "ultima_execucao_ts": 1798908119,
+  "execucoes": 6908
+}
